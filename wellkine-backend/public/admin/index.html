@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wellkine Admin Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,sans-serif;background:#0a1628;color:#e2e8f0;min-height:100vh;}
+nav{background:#0d1f3c;border-bottom:1px solid rgba(45,212,247,.2);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-size:1.1rem;font-weight:600;color:#fff;letter-spacing:.08em;}
+.logo span{color:#c9a84c;font-size:.75rem;display:block;font-weight:300;letter-spacing:.2em;}
+.nav-right{font-size:12px;color:rgba(255,255,255,.4);}
+.wrap{max-width:1200px;margin:0 auto;padding:2rem;}
+.tabs{display:flex;gap:4px;margin-bottom:2rem;border-bottom:1px solid rgba(255,255,255,.1);padding-bottom:0;}
+.tab{font-size:13px;padding:10px 20px;background:transparent;border:none;border-bottom:2px solid transparent;color:rgba(255,255,255,.5);cursor:pointer;transition:.2s;margin-bottom:-1px;}
+.tab.active{color:#2dd4f7;border-bottom-color:#2dd4f7;}
+.tab:hover{color:#fff;}
+.panel{display:none;}.panel.active{display:block;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem;margin-bottom:2rem;}
+.stat{background:rgba(255,255,255,.05);border:1px solid rgba(45,212,247,.15);border-radius:8px;padding:1.25rem;}
+.stat-val{font-size:2rem;font-weight:700;color:#2dd4f7;line-height:1;}
+.stat-label{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px;letter-spacing:.1em;text-transform:uppercase;}
+.filters{display:flex;gap:.75rem;margin-bottom:1.25rem;flex-wrap:wrap;align-items:center;}
+.filter-select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#fff;padding:7px 12px;border-radius:6px;font-size:12px;cursor:pointer;}
+.filter-select option{background:#0d1f3c;}
+.refresh-btn{font-size:11px;padding:7px 16px;background:rgba(45,212,247,.1);border:1px solid rgba(45,212,247,.3);color:#2dd4f7;border-radius:6px;cursor:pointer;transition:.2s;}
+.refresh-btn:hover{background:rgba(45,212,247,.2);}
+table{width:100%;border-collapse:collapse;font-size:13px;}
+th{text-align:left;padding:10px 12px;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(255,255,255,.35);border-bottom:1px solid rgba(255,255,255,.08);}
+td{padding:11px 12px;border-bottom:1px solid rgba(255,255,255,.05);color:rgba(255,255,255,.75);vertical-align:middle;}
+tr:hover td{background:rgba(255,255,255,.03);}
+.badge{display:inline-block;font-size:10px;padding:3px 10px;border-radius:20px;font-weight:500;letter-spacing:.05em;}
+.badge-pending{background:rgba(251,191,36,.12);color:#fbbf24;border:1px solid rgba(251,191,36,.3);}
+.badge-approved,.badge-confirmed,.badge-delivered{background:rgba(34,197,94,.12);color:#22c55e;border:1px solid rgba(34,197,94,.3);}
+.badge-rejected,.badge-cancelled{background:rgba(239,68,68,.12);color:#ef4444;border:1px solid rgba(239,68,68,.3);}
+.badge-dispatched{background:rgba(45,212,247,.12);color:#2dd4f7;border:1px solid rgba(45,212,247,.3);}
+.action-btn{font-size:10px;padding:4px 12px;border-radius:4px;border:none;cursor:pointer;transition:.2s;font-family:inherit;}
+.btn-approve{background:rgba(34,197,94,.15);color:#22c55e;border:1px solid rgba(34,197,94,.3);}
+.btn-approve:hover{background:rgba(34,197,94,.3);}
+.btn-reject{background:rgba(239,68,68,.1);color:#ef4444;border:1px solid rgba(239,68,68,.25);}
+.btn-reject:hover{background:rgba(239,68,68,.25);}
+.btn-confirm{background:rgba(45,212,247,.12);color:#2dd4f7;border:1px solid rgba(45,212,247,.3);}
+.btn-confirm:hover{background:rgba(45,212,247,.25);}
+.btn-dispatch{background:rgba(139,92,246,.12);color:#a78bfa;border:1px solid rgba(139,92,246,.3);}
+.btn-dispatch:hover{background:rgba(139,92,246,.25);}
+.btn-deliver{background:rgba(34,197,94,.15);color:#22c55e;border:1px solid rgba(34,197,94,.3);}
+.btn-deliver:hover{background:rgba(34,197,94,.3);}
+.actions{display:flex;gap:6px;flex-wrap:wrap;}
+.empty{text-align:center;padding:3rem;color:rgba(255,255,255,.25);font-size:13px;}
+.pagination{display:flex;gap:.5rem;justify-content:flex-end;margin-top:1rem;align-items:center;}
+.page-btn{padding:6px 12px;border-radius:4px;border:1px solid rgba(255,255,255,.12);background:transparent;color:rgba(255,255,255,.5);cursor:pointer;font-size:12px;transition:.2s;}
+.page-btn:hover,.page-btn.active{border-color:#2dd4f7;color:#2dd4f7;}
+.page-info{font-size:12px;color:rgba(255,255,255,.3);}
+.toast{position:fixed;bottom:24px;right:24px;background:#0d1f3c;border:1px solid rgba(201,168,76,.4);color:#c9a84c;font-size:13px;padding:12px 20px;border-radius:6px;display:none;z-index:100;animation:fadeIn .3s;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.items-expand{font-size:11px;color:rgba(255,255,255,.4);margin-top:4px;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">Wellkine Admin<span>DEALER MANAGEMENT PORTAL</span></div>
+  <div class="nav-right" id="nav-time"></div>
+</nav>
+<div class="wrap">
+  <div class="stats" id="stats">
+    <div class="stat"><div class="stat-val" id="s-dealers">—</div><div class="stat-label">Total Dealers</div></div>
+    <div class="stat"><div class="stat-val" id="s-pending-dealers">—</div><div class="stat-label">Pending Applications</div></div>
+    <div class="stat"><div class="stat-val" id="s-orders">—</div><div class="stat-label">Total Orders</div></div>
+    <div class="stat"><div class="stat-val" id="s-revenue">—</div><div class="stat-label">Total Revenue (₹)</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('dealers')">Dealer Applications</button>
+    <button class="tab" onclick="switchTab('orders')">Bulk Orders</button>
+  </div>
+
+  <!-- DEALERS PANEL -->
+  <div class="panel active" id="panel-dealers">
+    <div class="filters">
+      <select class="filter-select" id="dealer-filter" onchange="loadDealers(1)">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="approved">Approved</option>
+        <option value="rejected">Rejected</option>
+      </select>
+      <button class="refresh-btn" onclick="loadDealers(1)">↻ Refresh</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Ref ID</th><th>Name / Business</th><th>Phone</th><th>Location</th><th>Volume</th><th>Date</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="dealers-body"><tr><td colspan="8" class="empty">Loading…</td></tr></tbody>
+    </table>
+    <div class="pagination" id="dealer-pages"></div>
+  </div>
+
+  <!-- ORDERS PANEL -->
+  <div class="panel" id="panel-orders">
+    <div class="filters">
+      <select class="filter-select" id="order-filter" onchange="loadOrders(1)">
+        <option value="">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="dispatched">Dispatched</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+      <button class="refresh-btn" onclick="loadOrders(1)">↻ Refresh</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Order ID</th><th>Dealer</th><th>Phone</th><th>Location</th><th>Items</th><th>Total</th><th>Date</th><th>Status</th><th>Actions</th>
+      </tr></thead>
+      <tbody id="orders-body"><tr><td colspan="9" class="empty">Loading…</td></tr></tbody>
+    </table>
+    <div class="pagination" id="order-pages"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = '';  // same origin
+
+// Auth header — browser will prompt for username/password
+async function apiFetch(url, opts = {}) {
+  const stored = sessionStorage.getItem('wk_auth');
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (stored) headers['Authorization'] = 'Basic ' + stored;
+  const res = await fetch(API + url, { ...opts, headers });
+  if (res.status === 401) {
+    const u = prompt('Admin username:');
+    const p = prompt('Admin password:');
+    if (!u || !p) return;
+    const encoded = btoa(u + ':' + p);
+    sessionStorage.setItem('wk_auth', encoded);
+    return apiFetch(url, opts);
+  }
+  return res;
+}
+
+// ── Stats ────────────────────────────────────────────
+async function loadStats() {
+  try {
+    const [dr, or] = await Promise.all([
+      apiFetch('/api/dealers').then(r => r.json()),
+      apiFetch('/api/orders').then(r => r.json())
+    ]);
+    document.getElementById('s-dealers').textContent = dr.total || 0;
+    document.getElementById('s-pending-dealers').textContent = (dr.data || []).filter(d => d.status === 'pending').length;
+    document.getElementById('s-orders').textContent = or.total || 0;
+    const rev = (or.data || []).reduce((s, o) => s + o.total_amount, 0);
+    document.getElementById('s-revenue').textContent = rev.toLocaleString('en-IN');
+  } catch(e) {}
+}
+
+// ── Dealers ──────────────────────────────────────────
+let dealerPage = 1;
+async function loadDealers(page = 1) {
+  dealerPage = page;
+  const status = document.getElementById('dealer-filter').value;
+  const res = await apiFetch(`/api/dealers?page=${page}&limit=15${status ? '&status=' + status : ''}`);
+  const data = await res.json();
+  const tbody = document.getElementById('dealers-body');
+  if (!data.data || !data.data.length) { tbody.innerHTML = '<tr><td colspan="8" class="empty">No records found.</td></tr>'; return; }
+  tbody.innerHTML = data.data.map(d => `
+    <tr>
+      <td><code style="font-size:11px;color:#2dd4f7">${d.ref_id}</code></td>
+      <td><div style="font-weight:500;color:#fff">${d.full_name}</div><div style="font-size:11px;color:rgba(255,255,255,.4)">${d.business}</div></td>
+      <td>${d.phone}</td>
+      <td>${d.city}, ${d.state}<div style="font-size:11px;color:rgba(255,255,255,.4)">${d.pin}</div></td>
+      <td style="font-size:12px">${d.volume || '—'}</td>
+      <td style="font-size:11px">${new Date(d.created_at).toLocaleDateString('en-IN')}</td>
+      <td><span class="badge badge-${d.status}">${d.status}</span></td>
+      <td><div class="actions">
+        ${d.status !== 'approved' ? `<button class="action-btn btn-approve" onclick="updateDealer(${d.id},'approved')">Approve</button>` : ''}
+        ${d.status !== 'rejected' ? `<button class="action-btn btn-reject" onclick="updateDealer(${d.id},'rejected')">Reject</button>` : ''}
+      </div></td>
+    </tr>
+  `).join('');
+  renderPagination('dealer-pages', page, data.pages, loadDealers);
+}
+
+async function updateDealer(id, status) {
+  const res = await apiFetch(`/api/dealers/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+  const data = await res.json();
+  showToast(data.message || data.error);
+  loadDealers(dealerPage); loadStats();
+}
+
+// ── Orders ───────────────────────────────────────────
+let orderPage = 1;
+async function loadOrders(page = 1) {
+  orderPage = page;
+  const status = document.getElementById('order-filter').value;
+  const res = await apiFetch(`/api/orders?page=${page}&limit=15${status ? '&status=' + status : ''}`);
+  const data = await res.json();
+  const tbody = document.getElementById('orders-body');
+  if (!data.data || !data.data.length) { tbody.innerHTML = '<tr><td colspan="9" class="empty">No orders found.</td></tr>'; return; }
+  tbody.innerHTML = data.data.map(o => `
+    <tr>
+      <td><code style="font-size:11px;color:#c9a84c">${o.order_id}</code></td>
+      <td style="font-weight:500;color:#fff">${o.dealer_name}</td>
+      <td>${o.phone}</td>
+      <td>${o.city || '—'}${o.pin ? '<div style="font-size:11px;color:rgba(255,255,255,.4)">'+o.pin+'</div>' : ''}</td>
+      <td>${o.items.map(i => `<div style="font-size:11px;color:rgba(255,255,255,.6)">${i.cases}×${i.product}</div>`).join('')}</td>
+      <td style="color:#c9a84c;font-weight:600">₹${o.total_amount.toLocaleString('en-IN')}</td>
+      <td style="font-size:11px">${new Date(o.created_at).toLocaleDateString('en-IN')}</td>
+      <td><span class="badge badge-${o.status}">${o.status}</span></td>
+      <td><div class="actions">
+        ${o.status === 'pending' ? `<button class="action-btn btn-confirm" onclick="updateOrder('${o.order_id}','confirmed')">Confirm</button>` : ''}
+        ${o.status === 'confirmed' ? `<button class="action-btn btn-dispatch" onclick="updateOrder('${o.order_id}','dispatched')">Dispatch</button>` : ''}
+        ${o.status === 'dispatched' ? `<button class="action-btn btn-deliver" onclick="updateOrder('${o.order_id}','delivered')">Delivered</button>` : ''}
+      </div></td>
+    </tr>
+  `).join('');
+  renderPagination('order-pages', page, data.pages, loadOrders);
+}
+
+async function updateOrder(id, status) {
+  const res = await apiFetch(`/api/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+  const data = await res.json();
+  showToast(data.message || data.error);
+  loadOrders(orderPage); loadStats();
+}
+
+// ── Helpers ──────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + tab).classList.add('active');
+  document.querySelectorAll('.tab')[tab === 'dealers' ? 0 : 1].classList.add('active');
+  if (tab === 'dealers') loadDealers(1); else loadOrders(1);
+}
+
+function renderPagination(id, current, total, fn) {
+  const el = document.getElementById(id);
+  if (total <= 1) { el.innerHTML = ''; return; }
+  let html = `<span class="page-info">Page ${current} of ${total}</span>`;
+  if (current > 1) html += `<button class="page-btn" onclick="${fn.name}(${current-1})">‹ Prev</button>`;
+  if (current < total) html += `<button class="page-btn" onclick="${fn.name}(${current+1})">Next ›</button>`;
+  el.innerHTML = html;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._t); t._t = setTimeout(() => t.style.display = 'none', 3500);
+}
+
+// ── Clock ────────────────────────────────────────────
+setInterval(() => {
+  document.getElementById('nav-time').textContent = new Date().toLocaleString('en-IN');
+}, 1000);
+
+// ── Init ─────────────────────────────────────────────
+loadStats(); loadDealers(1);
+</script>
+</body>
+</html>

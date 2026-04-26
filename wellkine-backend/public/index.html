@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wellkine — Alkaline Nutrient Water</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0a1628;
+  --deep: #0d1f3c;
+  --blue: #1a4a8a;
+  --cyan: #2dd4f7;
+  --cyan2: #0ea5e9;
+  --gold: #c9a84c;
+  --gold2: #e8c96b;
+  --cream: #f0ede6;
+  --white: #ffffff;
+  --glass: rgba(255,255,255,0.06);
+  --glass2: rgba(255,255,255,0.12);
+  --border: rgba(45,212,247,0.18);
+  --border2: rgba(201,168,76,0.3);
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Jost', sans-serif;
+  background: var(--navy);
+  color: var(--white);
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--navy); }
+::-webkit-scrollbar-thumb { background: var(--cyan2); border-radius: 2px; }
+
+/* ── CANVAS WATER ── */
+#water-canvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+  opacity: 0.22;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.4rem 3.5rem;
+  background: linear-gradient(180deg, rgba(10,22,40,0.98) 0%, rgba(10,22,40,0) 100%);
+  transition: background .3s;
+}
+nav.scrolled { background: rgba(10,22,40,0.97); border-bottom: 1px solid var(--border); }
+.nav-logo {
+  display: flex; flex-direction: column; gap: 1px;
+}
+.nav-logo-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem; font-weight: 300; letter-spacing: .18em;
+  color: var(--white);
+}
+.nav-logo-sub {
+  font-size: 8px; font-weight: 300; letter-spacing: .35em;
+  color: var(--gold); text-transform: uppercase;
+}
+.nav-links { display: flex; gap: 2.5rem; align-items: center; }
+.nav-links a {
+  font-size: 11px; font-weight: 300; letter-spacing: .2em;
+  text-transform: uppercase; color: rgba(255,255,255,.65);
+  text-decoration: none; transition: color .25s;
+}
+.nav-links a:hover { color: var(--cyan); }
+.nav-cta {
+  font-size: 10px; font-weight: 400; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--navy) !important;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  padding: 9px 22px; border-radius: 2px;
+  transition: opacity .2s !important;
+}
+.nav-cta:hover { opacity: .85; color: var(--navy) !important; }
+
+/* ── HERO ── */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 5rem;
+  overflow: hidden;
+}
+.hero-glow {
+  position: absolute;
+  width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(45,212,247,.12) 0%, transparent 70%);
+  top: 50%; left: 50%; transform: translate(-50%,-50%);
+  pointer-events: none;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 10px; font-weight: 400; letter-spacing: .3em;
+  text-transform: uppercase; color: var(--gold);
+  border: 1px solid var(--border2);
+  padding: 7px 20px; border-radius: 2px;
+  margin-bottom: 2rem;
+  animation: fadeUp .8s .2s both;
+}
+.hero-tag::before, .hero-tag::after {
+  content: ''; width: 18px; height: 1px; background: var(--gold); opacity: .5;
+}
+.hero h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(3.5rem, 8vw, 7rem);
+  font-weight: 300; line-height: 1.05;
+  letter-spacing: .04em;
+  animation: fadeUp .8s .35s both;
+}
+.hero h1 em {
+  font-style: italic; color: var(--cyan);
+  display: block;
+}
+.hero-sub {
+  font-size: clamp(.8rem, 1.5vw, .95rem);
+  font-weight: 200; letter-spacing: .18em;
+  color: rgba(255,255,255,.5);
+  margin: 1.5rem 0 3rem;
+  animation: fadeUp .8s .5s both;
+}
+.hero-btns {
+  display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+  animation: fadeUp .8s .65s both;
+}
+.btn-primary {
+  font-family: 'Jost', sans-serif;
+  font-size: 11px; font-weight: 400; letter-spacing: .25em;
+  text-transform: uppercase; text-decoration: none;
+  color: var(--navy);
+  background: linear-gradient(135deg, var(--gold) 0%, var(--gold2) 100%);
+  padding: 14px 36px; border-radius: 2px;
+  border: none; cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 4px 24px rgba(201,168,76,.25);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(201,168,76,.35); }
+.btn-outline {
+  font-family: 'Jost', sans-serif;
+  font-size: 11px; font-weight: 300; letter-spacing: .25em;
+  text-transform: uppercase; text-decoration: none;
+  color: var(--white);
+  background: transparent;
+  padding: 14px 36px; border-radius: 2px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color .2s, color .2s;
+}
+.btn-outline:hover { border-color: var(--cyan); color: var(--cyan); }
+
+/* ── DIVIDER ── */
+.divider {
+  position: relative; z-index: 1;
+  display: flex; align-items: center; gap: 1.5rem;
+  padding: 0 3.5rem; margin: 0 auto;
+  max-width: 1200px;
+}
+.divider-line { flex: 1; height: 1px; background: var(--border); }
+.divider-mark {
+  font-size: 9px; letter-spacing: .3em; text-transform: uppercase;
+  color: var(--gold); font-weight: 300;
+}
+
+/* ── SECTION BASE ── */
+section { position: relative; z-index: 1; padding: 7rem 3.5rem; max-width: 1200px; margin: 0 auto; }
+.section-label {
+  font-size: 9px; font-weight: 400; letter-spacing: .4em;
+  text-transform: uppercase; color: var(--cyan);
+  margin-bottom: 1rem;
+}
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 300; line-height: 1.1;
+  margin-bottom: .5rem;
+}
+.section-title em { font-style: italic; color: var(--gold); }
+.section-desc {
+  font-size: .85rem; font-weight: 200; letter-spacing: .05em;
+  color: rgba(255,255,255,.45); max-width: 500px;
+  line-height: 1.8; margin-top: .75rem;
+}
+
+/* ── PRODUCTS ── */
+.products-header { text-align: center; margin-bottom: 4rem; }
+.products-header .section-desc { margin: .75rem auto 0; }
+.products-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5px; }
+.product-card {
+  background: var(--glass);
+  border: 1px solid var(--border);
+  padding: 2.5rem 2rem;
+  position: relative; overflow: hidden;
+  transition: border-color .3s, background .3s;
+  display: flex; flex-direction: column;
+}
+.product-card::before {
+  content: '';
+  position: absolute; top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(45,212,247,.04), transparent);
+  transition: left .6s;
+}
+.product-card:hover::before { left: 150%; }
+.product-card:hover {
+  border-color: rgba(45,212,247,.35);
+  background: rgba(255,255,255,.08);
+}
+.product-card.featured { border-color: rgba(201,168,76,.4); background: rgba(201,168,76,.05); }
+.product-card.featured:hover { border-color: rgba(201,168,76,.7); }
+.prod-badge {
+  position: absolute; top: 1.5rem; right: 1.5rem;
+  font-size: 9px; font-weight: 400; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--gold);
+  border: 1px solid var(--border2); padding: 4px 10px; border-radius: 2px;
+}
+.prod-vol {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 3.5rem; font-weight: 300; color: var(--cyan);
+  line-height: 1; margin-bottom: .25rem;
+}
+.prod-name {
+  font-size: 11px; font-weight: 300; letter-spacing: .25em;
+  text-transform: uppercase; color: rgba(255,255,255,.5);
+  margin-bottom: 1.5rem;
+}
+.prod-features { list-style: none; margin-bottom: 2rem; flex: 1; }
+.prod-features li {
+  font-size: 12px; font-weight: 200; letter-spacing: .05em;
+  color: rgba(255,255,255,.55); padding: 6px 0;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  display: flex; align-items: center; gap: 10px;
+}
+.prod-features li::before { content: '—'; color: var(--cyan); opacity: .5; font-size: 10px; }
+.prod-price-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.prod-price {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; font-weight: 300; color: var(--white);
+}
+.prod-price span { font-size: 13px; color: rgba(255,255,255,.4); font-family: 'Jost'; }
+.prod-moq { font-size: 10px; letter-spacing: .1em; color: var(--gold); opacity: .7; }
+
+/* QTY + ADD */
+.qty-row { display: flex; gap: 10px; align-items: center; margin-bottom: 1rem; }
+.qty-label { font-size: 10px; letter-spacing: .15em; color: rgba(255,255,255,.4); min-width: 28px; }
+.qty-ctrl { display: flex; align-items: center; gap: 0; border: 1px solid var(--border); border-radius: 2px; overflow: hidden; }
+.qty-btn {
+  width: 32px; height: 32px; background: var(--glass); border: none;
+  color: var(--white); cursor: pointer; font-size: 18px; line-height: 1;
+  transition: background .2s; display: flex; align-items: center; justify-content: center;
+}
+.qty-btn:hover { background: rgba(45,212,247,.12); }
+.qty-num {
+  width: 44px; height: 32px; background: transparent; border: none;
+  color: var(--white); text-align: center; font-size: 13px;
+  font-family: 'Jost'; font-weight: 300;
+}
+.qty-num::-webkit-inner-spin-button { -webkit-appearance: none; }
+.add-to-order {
+  width: 100%; padding: 11px;
+  font-size: 10px; letter-spacing: .25em; text-transform: uppercase;
+  font-family: 'Jost'; font-weight: 400;
+  background: transparent; border: 1px solid var(--border);
+  color: rgba(255,255,255,.7); cursor: pointer; border-radius: 2px;
+  transition: all .25s;
+}
+.add-to-order:hover { border-color: var(--cyan); color: var(--cyan); background: rgba(45,212,247,.06); }
+.product-card.featured .add-to-order { border-color: rgba(201,168,76,.4); color: var(--gold); }
+.product-card.featured .add-to-order:hover { background: rgba(201,168,76,.08); border-color: var(--gold); }
+
+/* ── ORDER SUMMARY ── */
+.order-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 99;
+  background: rgba(10,22,40,.97); border-top: 1px solid var(--border);
+  padding: 1rem 3.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+  transform: translateY(100%); transition: transform .35s;
+  backdrop-filter: blur(16px);
+}
+.order-bar.visible { transform: translateY(0); }
+.order-bar-items { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+.order-bar-item { font-size: 12px; font-weight: 200; color: rgba(255,255,255,.65); }
+.order-bar-item strong { color: var(--white); font-weight: 400; }
+.order-bar-total { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 300; }
+.order-bar-total em { color: var(--gold); font-style: normal; }
+.order-btn {
+  font-size: 10px; letter-spacing: .25em; text-transform: uppercase;
+  font-family: 'Jost'; font-weight: 400;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: var(--navy); border: none; padding: 12px 30px;
+  border-radius: 2px; cursor: pointer;
+  transition: opacity .2s, transform .2s;
+}
+.order-btn:hover { opacity: .85; transform: translateY(-1px); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(5,12,25,.85); backdrop-filter: blur(8px);
+  align-items: center; justify-content: center; padding: 1.5rem;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: var(--deep); border: 1px solid var(--border);
+  border-radius: 4px; padding: 3rem;
+  max-width: 560px; width: 100%; max-height: 90vh; overflow-y: auto;
+  position: relative;
+  animation: modalIn .3s both;
+}
+@keyframes modalIn { from { opacity:0; transform: scale(.96) translateY(10px); } to { opacity:1; transform: scale(1) translateY(0); } }
+.modal-close {
+  position: absolute; top: 1.5rem; right: 1.75rem;
+  background: none; border: none; color: rgba(255,255,255,.4);
+  font-size: 1.4rem; cursor: pointer; transition: color .2s;
+}
+.modal-close:hover { color: var(--white); }
+.modal-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem; font-weight: 300; margin-bottom: .25rem;
+}
+.modal-sub { font-size: 11px; letter-spacing: .15em; color: var(--cyan); margin-bottom: 2rem; }
+.modal-order-list { list-style: none; margin-bottom: 1.5rem; }
+.modal-order-list li {
+  display: flex; justify-content: space-between;
+  font-size: 13px; font-weight: 200; padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,.06);
+  color: rgba(255,255,255,.75);
+}
+.modal-order-list li span:last-child { color: var(--gold); font-weight: 300; }
+.modal-total {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem; text-align: right; margin-bottom: 2rem;
+  color: var(--white);
+}
+.modal-total em { color: var(--gold); font-style: normal; }
+
+/* ── FORM ── */
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.form-grid .full { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label {
+  font-size: 9px; font-weight: 400; letter-spacing: .3em;
+  text-transform: uppercase; color: rgba(255,255,255,.4);
+}
+.field input, .field select, .field textarea {
+  background: rgba(255,255,255,.04); border: 1px solid var(--border);
+  color: var(--white); padding: 12px 14px; border-radius: 2px;
+  font-family: 'Jost'; font-size: 13px; font-weight: 200;
+  outline: none; transition: border-color .2s, background .2s;
+  width: 100%;
+}
+.field input::placeholder, .field textarea::placeholder { color: rgba(255,255,255,.2); }
+.field input:focus, .field select:focus, .field textarea:focus {
+  border-color: rgba(45,212,247,.5); background: rgba(45,212,247,.04);
+}
+.field select { cursor: pointer; }
+.field select option { background: var(--deep); color: var(--white); }
+.field textarea { resize: vertical; min-height: 80px; }
+.submit-btn {
+  width: 100%; margin-top: 1.5rem; padding: 14px;
+  font-size: 11px; letter-spacing: .3em; text-transform: uppercase;
+  font-family: 'Jost'; font-weight: 400;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: var(--navy); border: none; border-radius: 2px;
+  cursor: pointer; transition: opacity .2s, transform .15s;
+}
+.submit-btn:hover { opacity: .88; transform: translateY(-1px); }
+
+/* ── REGISTER SECTION ── */
+.register-wrap {
+  display: grid; grid-template-columns: 1fr 1.6fr; gap: 6rem; align-items: start;
+}
+.register-left .section-title { margin-bottom: 1.5rem; }
+.register-perks { list-style: none; margin-top: 2rem; }
+.register-perks li {
+  font-size: 12px; font-weight: 200; letter-spacing: .05em;
+  color: rgba(255,255,255,.55); padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,.05);
+  display: flex; align-items: flex-start; gap: 12px; line-height: 1.6;
+}
+.perk-num {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1rem; color: var(--gold); font-weight: 300;
+  min-width: 22px; line-height: 1.4;
+}
+.register-form-card {
+  background: var(--glass); border: 1px solid var(--border);
+  padding: 2.5rem; border-radius: 4px;
+}
+.register-form-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem; font-weight: 300; margin-bottom: .25rem;
+}
+.register-form-sub { font-size: 10px; letter-spacing: .2em; color: var(--cyan); margin-bottom: 2rem; }
+
+/* ── FOOTER ── */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 4rem 3.5rem 2.5rem;
+  max-width: 1200px; margin: 0 auto;
+}
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 4rem; margin-bottom: 3rem; }
+.footer-brand-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem; font-weight: 300; letter-spacing: .15em; margin-bottom: .25rem;
+}
+.footer-brand-sub { font-size: 9px; letter-spacing: .35em; color: var(--gold); margin-bottom: 1rem; }
+.footer-desc { font-size: 12px; font-weight: 200; color: rgba(255,255,255,.35); line-height: 1.8; }
+.footer-col-title { font-size: 9px; letter-spacing: .3em; text-transform: uppercase; color: var(--cyan); margin-bottom: 1rem; }
+.footer-col a { display: block; font-size: 12px; font-weight: 200; color: rgba(255,255,255,.45); text-decoration: none; padding: 4px 0; transition: color .2s; }
+.footer-col a:hover { color: var(--white); }
+.footer-bottom { display: flex; justify-content: space-between; align-items: center; font-size: 11px; font-weight: 200; color: rgba(255,255,255,.25); }
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 80px; right: 2rem; z-index: 300;
+  background: var(--deep); border: 1px solid var(--border2);
+  color: var(--gold); font-size: 12px; font-weight: 300; letter-spacing: .08em;
+  padding: 12px 22px; border-radius: 2px;
+  display: none; animation: toastIn .3s both;
+}
+@keyframes toastIn { from { opacity:0; transform: translateY(10px); } to { opacity:1; transform: translateY(0); } }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from { opacity:0; transform: translateY(22px); } to { opacity:1; transform: translateY(0); } }
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity .7s, transform .7s; }
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+/* ── HAMBURGER ── */
+.hamburger {
+  display: none; flex-direction: column; gap: 5px;
+  background: none; border: none; cursor: pointer; padding: 4px; z-index: 200;
+}
+.hamburger span {
+  display: block; width: 24px; height: 1.5px;
+  background: var(--white); border-radius: 2px;
+  transition: transform .3s, opacity .3s;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+/* ── MOBILE DRAWER ── */
+.mobile-menu {
+  display: none; position: fixed; inset: 0; z-index: 150;
+  background: rgba(10,22,40,.98); backdrop-filter: blur(16px);
+  flex-direction: column; align-items: center; justify-content: center; gap: 2.5rem;
+  padding: 2rem;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  font-size: 1.5rem; font-family: 'Cormorant Garamond', serif;
+  font-weight: 300; letter-spacing: .1em;
+  color: rgba(255,255,255,.8); text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,.08); padding-bottom: 1.5rem;
+  width: 100%; text-align: center; transition: color .2s;
+}
+.mobile-menu a:hover { color: var(--cyan); }
+.mobile-menu a.cta-mobile {
+  font-family: 'Jost', sans-serif; font-size: .9rem;
+  font-weight: 400; letter-spacing: .25em; text-transform: uppercase;
+  color: var(--navy); background: linear-gradient(135deg, var(--gold), var(--gold2));
+  padding: 14px 40px; border-radius: 2px; border: none;
+}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px) {
+  nav { padding: 1.1rem 1.25rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+  section { padding: 4rem 1.25rem; }
+  .hero { padding: 7rem 1.25rem 4rem; }
+  .hero h1 { font-size: clamp(2.6rem,10vw,4rem); }
+  .hero-sub { font-size: .78rem; letter-spacing: .12em; }
+  .hero-btns { flex-direction: column; align-items: center; gap: .75rem; }
+  .btn-primary, .btn-outline { width: 100%; max-width: 280px; text-align: center; }
+  .products-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .register-wrap { grid-template-columns: 1fr; gap: 3rem; }
+  .footer-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .form-grid { grid-template-columns: 1fr; }
+  .order-bar { padding: 1rem 1.25rem; flex-direction: column; align-items: flex-start; gap: .6rem; }
+  .order-bar-items { flex-direction: column; gap: .4rem; }
+  .order-btn { width: 100%; text-align: center; padding: 12px; }
+  .divider { padding: 0 1.25rem; }
+  .footer-bottom { flex-direction: column; gap: .5rem; text-align: center; }
+  .modal { padding: 2rem 1.25rem; }
+  .register-form-card { padding: 1.5rem 1.25rem; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="water-canvas"></canvas>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <div class="nav-logo">
+    <div class="nav-logo-name">Wellkine</div>
+    <div class="nav-logo-sub">Alkaline Nutrient Water</div>
+  </div>
+  <div class="nav-links">
+    <a href="#products">Products</a>
+    <a href="#bulk">Bulk Order</a>
+    <a href="#register">Become a Dealer</a>
+    <a href="#register" class="nav-cta">Register Now</a>
+  </div>
+  <button class="hamburger" id="hamburger" onclick="toggleMenu()" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobile-menu">
+  <a href="#products" onclick="closeMenu()">Products</a>
+  <a href="#bulk" onclick="closeMenu()">Bulk Order</a>
+  <a href="#register" onclick="closeMenu()">Become a Dealer</a>
+  <a href="#register" class="cta-mobile" onclick="closeMenu()">Register Now</a>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-glow"></div>
+  <div>
+    <div class="hero-tag">Premium Alkaline Water</div>
+    <h1>Pure Hydration,<em>Elevated.</em></h1>
+    <p class="hero-sub">pH 8.5+ · Mineral Enriched · BIS Certified · Dealer Network Across India</p>
+    <div class="hero-btns">
+      <a href="#bulk" class="btn-primary">Place Bulk Order</a>
+      <a href="#register" class="btn-outline">Become a Dealer</a>
+    </div>
+  </div>
+</div>
+
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-mark">Our Products</div>
+  <div class="divider-line"></div>
+</div>
+
+<!-- PRODUCTS -->
+<section id="products" style="padding-top:4rem;">
+  <div class="products-header reveal">
+    <div class="section-label">Dealer Catalogue</div>
+    <div class="section-title">Select Your <em>Product Range</em></div>
+    <div class="section-desc">Premium alkaline water crafted for optimal hydration. Minimum order quantity applies per product line.</div>
+  </div>
+  <div class="products-grid reveal">
+    <!-- 1L -->
+    <div class="product-card">
+      <div class="prod-vol">1L</div>
+      <div class="prod-name">Alkaline · Nutrient Series</div>
+      <ul class="prod-features">
+        <li>pH 8.5 Alkaline Balanced</li>
+        <li>Electrolyte Enriched</li>
+        <li>24 bottles per case</li>
+        <li>MOQ: 50 cases</li>
+      </ul>
+      <div class="prod-price-row">
+        <div class="prod-price">₹20 <span>/ bottle</span></div>
+        <div class="prod-moq">Min 50 cases</div>
+      </div>
+      <div class="qty-row">
+        <span class="qty-label">Cases</span>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+          <input type="number" class="qty-num" value="50" min="50" step="10">
+          <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+        </div>
+      </div>
+      <button class="add-to-order" onclick="addToOrder(this,'1L Alkaline',20,24)">Add to Order</button>
+    </div>
+    <!-- 750ml -->
+    <div class="product-card featured">
+      <div class="prod-badge">Best Seller</div>
+      <div class="prod-vol">750<small style="font-size:1.5rem;">ml</small></div>
+      <div class="prod-name">Alkaline · Nutrient Series</div>
+      <ul class="prod-features">
+        <li>pH 8.5 Alkaline Balanced</li>
+        <li>Mineral + Silica Enhanced</li>
+        <li>24 bottles per case</li>
+        <li>MOQ: 50 cases</li>
+      </ul>
+      <div class="prod-price-row">
+        <div class="prod-price">₹15 <span>/ bottle</span></div>
+        <div class="prod-moq">Min 50 cases</div>
+      </div>
+      <div class="qty-row">
+        <span class="qty-label">Cases</span>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+          <input type="number" class="qty-num" value="50" min="50" step="10">
+          <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+        </div>
+      </div>
+      <button class="add-to-order" onclick="addToOrder(this,'750ml Alkaline',15,24)">Add to Order</button>
+    </div>
+    <!-- 500ml -->
+    <div class="product-card">
+      <div class="prod-vol">500<small style="font-size:1.5rem;">ml</small></div>
+      <div class="prod-name">Alkaline · Nutrient Series</div>
+      <ul class="prod-features">
+        <li>pH 8.5 Alkaline Balanced</li>
+        <li>Calcium & Magnesium Rich</li>
+        <li>24 bottles per case</li>
+        <li>MOQ: 50 cases</li>
+      </ul>
+      <div class="prod-price-row">
+        <div class="prod-price">₹10 <span>/ bottle</span></div>
+        <div class="prod-moq">Min 50 cases</div>
+      </div>
+      <div class="qty-row">
+        <span class="qty-label">Cases</span>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(this,-1)">−</button>
+          <input type="number" class="qty-num" value="50" min="50" step="10">
+          <button class="qty-btn" onclick="changeQty(this,1)">+</button>
+        </div>
+      </div>
+      <button class="add-to-order" onclick="addToOrder(this,'500ml Alkaline',10,24)">Add to Order</button>
+    </div>
+  </div>
+</section>
+
+<!-- DIVIDER -->
+<div class="divider" id="bulk">
+  <div class="divider-line"></div>
+  <div class="divider-mark">Dealer Registration</div>
+  <div class="divider-line"></div>
+</div>
+
+<!-- REGISTER -->
+<section id="register">
+  <div class="register-wrap">
+    <div class="register-left reveal">
+      <div class="section-label">Partnership Programme</div>
+      <div class="section-title">Become a<br><em>Wellkine Dealer</em></div>
+      <div class="section-desc">Join our growing network of premium water distributors. Exclusive territory rights, competitive margins, and full marketing support.</div>
+      <ul class="register-perks">
+        <li><span class="perk-num">01</span>Exclusive dealership territory rights within your zone</li>
+        <li><span class="perk-num">02</span>Competitive wholesale pricing with volume-based discounts</li>
+        <li><span class="perk-num">03</span>Co-branded marketing materials & point-of-sale support</li>
+        <li><span class="perk-num">04</span>Dedicated account manager & priority logistics</li>
+        <li><span class="perk-num">05</span>Monthly settlement with GST-compliant invoicing</li>
+      </ul>
+    </div>
+    <div class="register-right reveal">
+      <div class="register-form-card">
+        <div class="register-form-title">Dealer Application</div>
+        <div class="register-form-sub">AUTHORISED DISTRIBUTION PARTNER</div>
+        <form id="dealer-form" onsubmit="submitDealer(event)">
+          <div class="form-grid">
+            <div class="field">
+              <label>Full Name *</label>
+              <input type="text" placeholder="Your full name" required>
+            </div>
+            <div class="field">
+              <label>Business Name *</label>
+              <input type="text" placeholder="Company / Shop name" required>
+            </div>
+            <div class="field">
+              <label>Phone Number *</label>
+              <input type="tel" placeholder="+91 98765 43210" required>
+            </div>
+            <div class="field">
+              <label>Email Address</label>
+              <input type="email" placeholder="you@business.com">
+            </div>
+            <div class="field full">
+              <label>Street Address *</label>
+              <input type="text" placeholder="Shop / Office address" required>
+            </div>
+            <div class="field">
+              <label>City *</label>
+              <input type="text" placeholder="City" required>
+            </div>
+            <div class="field">
+              <label>State *</label>
+              <select required>
+                <option value="" disabled selected>Select state</option>
+                <option>Tamil Nadu</option><option>Karnataka</option><option>Maharashtra</option>
+                <option>Telangana</option><option>Andhra Pradesh</option><option>Kerala</option>
+                <option>Gujarat</option><option>Rajasthan</option><option>Delhi</option>
+                <option>Uttar Pradesh</option><option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>PIN Code *</label>
+              <input type="text" placeholder="600001" maxlength="6" required>
+            </div>
+            <div class="field">
+              <label>GST Number</label>
+              <input type="text" placeholder="22AAAAA0000A1Z5">
+            </div>
+            <div class="field full">
+              <label>Expected Monthly Volume</label>
+              <select>
+                <option value="" disabled selected>Estimated order per month</option>
+                <option>Below 100 cases</option>
+                <option>100 – 300 cases</option>
+                <option>300 – 600 cases</option>
+                <option>600+ cases</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Additional Message</label>
+              <textarea placeholder="Tell us about your business, existing distribution network, or any queries…"></textarea>
+            </div>
+          </div>
+          <button type="submit" class="submit-btn">Submit Application</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-brand-name">Wellkine</div>
+      <div class="footer-brand-sub">Alkaline Nutrient Water</div>
+      <div class="footer-desc">Premium alkaline water crafted for superior hydration. pH 8.5+, mineral enriched, BIS certified — delivered across India through our exclusive dealer network.</div>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Quick Links</div>
+      <a href="#products">Products</a>
+      <a href="#bulk">Bulk Orders</a>
+      <a href="#register">Dealer Registration</a>
+    </div>
+    <div class="footer-col">
+      <div class="footer-col-title">Contact</div>
+      <a href="tel:+919876543210">+91 98765 43210</a>
+      <a href="mailto:dealers@wellkine.in">dealers@wellkine.in</a>
+      <a href="#">FSSAI: 12345678901234</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Wellkine Beverages Pvt. Ltd. All rights reserved.</span>
+    <span>Made in India · BIS Certified · IS 14543</span>
+  </div>
+</footer>
+
+<!-- ORDER SUMMARY BAR -->
+<div class="order-bar" id="order-bar">
+  <div class="order-bar-items" id="order-bar-items"></div>
+  <div class="order-bar-total">Total: <em id="order-bar-total">₹0</em></div>
+  <button class="order-btn" onclick="openOrderModal()">Review & Place Order</button>
+</div>
+
+<!-- ORDER MODAL -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('order-modal')">×</button>
+    <div class="modal-title">Your Order</div>
+    <div class="modal-sub">BULK ORDER SUMMARY</div>
+    <ul class="modal-order-list" id="modal-list"></ul>
+    <div class="modal-total">Grand Total: <em id="modal-grand-total">₹0</em></div>
+    <div style="border-top:1px solid rgba(255,255,255,.07);padding-top:1.5rem;margin-top:.5rem;">
+      <div class="register-form-sub" style="margin-bottom:1.25rem;font-size:9px;letter-spacing:.25em;">DELIVERY DETAILS</div>
+      <div class="form-grid">
+        <div class="field"><label>Dealer Name *</label><input type="text" id="o-name" placeholder="Full name" required></div>
+        <div class="field"><label>Phone *</label><input type="tel" id="o-phone" placeholder="+91" required></div>
+        <div class="field full"><label>Delivery Address *</label><input type="text" id="o-addr" placeholder="Full delivery address" required></div>
+        <div class="field"><label>City</label><input type="text" id="o-city" placeholder="City"></div>
+        <div class="field"><label>PIN Code</label><input type="text" id="o-pin" placeholder="600001" maxlength="6"></div>
+        <div class="field full"><label>Notes</label><input type="text" id="o-notes" placeholder="Special delivery instructions..."></div>
+      </div>
+      <button class="submit-btn" onclick="confirmOrder()">Confirm Bulk Order</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* MOBILE MENU */
+function toggleMenu() {
+  const menu = document.getElementById('mobile-menu');
+  const btn = document.getElementById('hamburger');
+  menu.classList.toggle('open');
+  btn.classList.toggle('open');
+  document.body.style.overflow = menu.classList.contains('open') ? 'hidden' : '';
+}
+function closeMenu() {
+  document.getElementById('mobile-menu').classList.remove('open');
+  document.getElementById('hamburger').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+/* ═══════════════════════════════
+   WATER CANVAS ANIMATION
+═══════════════════════════════ */
+const canvas = document.getElementById('water-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, waves = [], drops = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; initWaves(); }
+function initWaves() {
+  waves = [
+    { y: H * .55, amp: 28, freq: .008, speed: .012, phase: 0, alpha: .18, color: '#2dd4f7' },
+    { y: H * .58, amp: 20, freq: .012, speed: -.018, phase: 1.5, alpha: .12, color: '#0ea5e9' },
+    { y: H * .62, amp: 14, freq: .018, speed: .009, phase: 3, alpha: .08, color: '#1a4a8a' },
+    { y: H * .75, amp: 32, freq: .006, speed: -.006, phase: .8, alpha: .1, color: '#2dd4f7' },
+  ];
+}
+function spawnDrop() {
+  drops.push({ x: Math.random() * W, y: -10, r: Math.random() * 2 + 1, vy: Math.random() * 1.5 + 1, alpha: Math.random() * .3 + .1 });
+}
+let frame = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  ctx.clearRect(0, 0, W, H);
+  frame++;
+  if (frame % 40 === 0 && drops.length < 18) spawnDrop();
+  /* waves */
+  waves.forEach(w => {
+    w.phase += w.speed;
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    for (let x = 0; x <= W; x += 4) {
+      const y = w.y + Math.sin(x * w.freq + w.phase) * w.amp + Math.sin(x * w.freq * .5 + w.phase * 1.3) * w.amp * .4;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.fillStyle = w.color; ctx.globalAlpha = w.alpha;
+    ctx.fill();
+  });
+  /* drops */
+  ctx.globalAlpha = 1;
+  drops.forEach((d, i) => {
+    d.y += d.vy; d.vy += .04;
+    ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+    ctx.fillStyle = '#2dd4f7'; ctx.globalAlpha = d.alpha; ctx.fill();
+    if (d.y > H + 20) drops.splice(i, 1);
+  });
+  ctx.globalAlpha = 1;
+}
+window.addEventListener('resize', resize); resize(); animate();
+
+/* ═══════════════════════════════
+   NAV SCROLL
+═══════════════════════════════ */
+window.addEventListener('scroll', () => {
+  document.getElementById('main-nav').classList.toggle('scrolled', scrollY > 60);
+});
+
+/* ═══════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════ */
+const ro = new IntersectionObserver(entries => {
+  entries.forEach((e, i) => { if (e.isIntersecting) { setTimeout(() => e.target.classList.add('in'), i * 120); ro.unobserve(e.target); } });
+}, { threshold: .12 });
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+/* ═══════════════════════════════
+   QTY CONTROLS
+═══════════════════════════════ */
+function changeQty(btn, delta) {
+  const input = btn.parentElement.querySelector('.qty-num');
+  const min = parseInt(input.min) || 50;
+  let v = parseInt(input.value) || min;
+  v = Math.max(min, v + delta * 10);
+  input.value = v;
+}
+
+/* ═══════════════════════════════
+   CART / ORDER
+═══════════════════════════════ */
+const order = {};
+function addToOrder(btn, name, pricePerBottle, bottlesPerCase) {
+  const card = btn.closest('.product-card');
+  const cases = parseInt(card.querySelector('.qty-num').value) || 50;
+  const totalBottles = cases * bottlesPerCase;
+  const total = totalBottles * pricePerBottle;
+  order[name] = { name, cases, pricePerBottle, bottlesPerCase, totalBottles, total };
+  renderOrderBar();
+  showToast(cases + ' cases of ' + name + ' added');
+}
+function renderOrderBar() {
+  const bar = document.getElementById('order-bar');
+  const itemsEl = document.getElementById('order-bar-items');
+  const keys = Object.keys(order);
+  if (!keys.length) { bar.classList.remove('visible'); return; }
+  bar.classList.add('visible');
+  let grand = 0;
+  itemsEl.innerHTML = keys.map(k => {
+    grand += order[k].total;
+    return '<div class="order-bar-item"><strong>' + order[k].cases + ' cases</strong> ' + order[k].name + ' — ₹' + order[k].total.toLocaleString() + '</div>';
+  }).join('');
+  document.getElementById('order-bar-total').textContent = '₹' + grand.toLocaleString();
+}
+function openOrderModal() {
+  const keys = Object.keys(order);
+  if (!keys.length) return;
+  let grand = 0;
+  document.getElementById('modal-list').innerHTML = keys.map(k => {
+    grand += order[k].total;
+    return '<li><span>' + order[k].cases + ' cases × ' + order[k].name + ' (' + order[k].totalBottles + ' bottles)</span><span>₹' + order[k].total.toLocaleString() + '</span></li>';
+  }).join('');
+  document.getElementById('modal-grand-total').textContent = '₹' + grand.toLocaleString();
+  document.getElementById('order-modal').classList.add('open');
+}
+async function confirmOrder() {
+  const name = document.getElementById('o-name').value.trim();
+  const phone = document.getElementById('o-phone').value.trim();
+  const addr = document.getElementById('o-addr').value.trim();
+  const city = document.getElementById('o-city').value.trim();
+  const pin = document.getElementById('o-pin').value.trim();
+  const notes = document.getElementById('o-notes').value.trim();
+  if (!name || !phone || !addr) { showToast('Please fill in all required fields'); return; }
+  const btn = document.querySelector('#order-modal .submit-btn');
+  btn.textContent = 'Placing Order…'; btn.disabled = true;
+  const items = Object.keys(order).map(k => ({ product: k, cases: order[k].cases }));
+  try {
+    const res = await fetch('/api/orders', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ dealer_name: name, phone, address: addr, city, pin, notes, items })
+    });
+    const data = await res.json();
+    if (data.success) {
+      closeModal('order-modal');
+      Object.keys(order).forEach(k => delete order[k]);
+      renderOrderBar();
+      showToast('✓ Order placed! ID: ' + data.order_id);
+    } else { showToast('✗ ' + (data.error || 'Order failed.')); }
+  } catch(err) { showToast('✗ Network error. Please try again.'); }
+  btn.textContent = 'Confirm Bulk Order'; btn.disabled = false;
+}
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+/* DEALER FORM — calls backend API */
+async function submitDealer(e) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.submit-btn');
+  btn.textContent = 'Submitting…'; btn.disabled = true;
+  const form = e.target;
+  const inputs = form.querySelectorAll('input,select,textarea');
+  const labels = ['full_name','business','phone','email','address','city','state','pin','gst','volume','message'];
+  const body = {};
+  inputs.forEach((el, i) => { if (labels[i]) body[labels[i]] = el.value; });
+  try {
+    const res = await fetch('/api/dealers', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (data.success) {
+      showToast('✓ Application submitted! Ref: ' + data.ref_id);
+      form.reset();
+    } else {
+      showToast('✗ ' + (data.error || 'Submission failed.'));
+    }
+  } catch(err) {
+    showToast('✗ Network error. Please try again.');
+  }
+  btn.textContent = 'Submit Application'; btn.disabled = false;
+}
+
+/* TOAST */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => { t.style.display = 'none'; }, 3000);
+}
+</script>
+</body>
+</html>
